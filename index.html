@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目B - 去中心化备用领取通道</title>
+    <style>
+        :root { --primary: #6b38fb; --bg: #f5f7fa; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; box-sizing: border-box; }
+        .card { background: white; border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); text-align: center; margin-top: 5vh; margin-bottom: 5vh;}
+        
+        .logo-container { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .logo-text { font-size: 22px; font-weight: bold; color: var(--primary); }
+        
+        .subtitle { color: #666; font-size: 12px; margin-bottom: 25px; line-height: 1.6; text-align: justify; padding: 0 5px; background: #fdfdfd; border-left: 3px solid var(--primary); padding-left: 10px; text-align: left;}
+        
+        .cycle-selector { display: flex; background: #f0f0f0; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+        .cycle-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-size: 15px; font-weight: bold; color: #666; cursor: pointer; transition: all 0.2s; }
+        .cycle-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+
+        .info-box { background: #f9f9ff; border: 1px solid #e8e8ff; border-radius: 12px; padding: 16px; margin-bottom: 20px; text-align: left; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; color: #555; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-row span:last-child { font-weight: bold; color: #333; }
+        .highlight-amount { color: var(--primary) !important; font-size: 18px; }
+        
+        button.action-btn { width: 100%; padding: 16px; font-size: 16px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        #connectBtn { background-color: #333; color: white; }
+        #claimBtn { background-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(107, 56, 251, 0.3); }
+        button:disabled { background-color: #ccc !important; cursor: not-allowed; box-shadow: none !important; }
+        
+        .status { margin-top: 15px; font-size: 13px; color: #d93025; word-break: break-all; line-height: 1.5; }
+        .success { color: #188038; }
+        
+        .history-section { margin-top: 25px; text-align: left; display: none; }
+        .history-title { font-size: 15px; font-weight: bold; color: #333; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px; display: flex; justify-content: space-between; }
+        .history-list { max-height: 200px; overflow-y: auto; font-size: 13px; }
+        .history-item { padding: 10px 0; border-bottom: 1px dashed #eee; display: flex; justify-content: space-between; align-items: center; }
+        .history-item:last-child { border-bottom: none; }
+        .history-time { color: #888; font-size: 12px; }
+        .history-amount { color: #188038; font-weight: bold; }
+        .history-link { color: var(--primary); text-decoration: none; font-size: 12px; margin-left: 5px; }
+        
+        .loading { display: none; margin-top: 20px; color: var(--primary); font-weight: bold; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body>
+
+    <div class="card">
+        <div class="logo-container">
+            <div class="logo-text">项目B - 备用领取通道</div>
+        </div>
+        
+        <div class="subtitle">
+            去中心化资产备用领取通道：该通道完全使用 GitHub 永久开源静态页面实现，无任何后端服务器。将合约数据抓取后，在本地生成 Proof，实现一键领取。
+        </div>
+
+        <div class="cycle-selector">
+            <button class="cycle-btn active" data-cycle="1">周期 #1</button>
+            <button class="cycle-btn" data-cycle="2">周期 #2</button>
+        </div>
+
+        <button id="connectBtn" class="action-btn">连接钱包</button>
+
+        <div class="info-box" id="dataBox" style="display: none;">
+            <div class="info-row">
+                <span>当前地址:</span>
+                <span id="userAddr">未连接</span>
+            </div>
+            <div class="info-row">
+                <span>我的订单金额:</span>
+                <span id="orderAmountDisplay">0.00 U</span>
+            </div>
+            <div class="info-row" style="margin-top: 8px; border-top: 1px dashed #ddd; padding-top: 12px;">
+                <span>待领取补偿:</span>
+                <span id="claimableAmount" class="highlight-amount">0.000000 SDT</span>
+            </div>
+            <div class="info-row" style="margin-top: 8px;">
+                <span>累计已领取:</span>
+                <span id="claimedTotal" style="color: #188038;">0.000000 SDT</span>
+            </div>
+            <div class="info-row" style="margin-top: 8px;">
+                <span>领取手续费:</span>
+                <span style="color:#d93025">0.005 BNB</span>
+            </div>
+        </div>
+
+        <button id="claimBtn" class="action-btn" style="display: none;" disabled>一键领取</button>
+        
+        <div id="status" class="status"></div>
+        <div id="loading" class="loading">正在本地构建 Merkle Tree 及 Proof 数据，请稍候...</div>
+
+        <div class="history-section" id="historySection">
+            <div class="history-title">
+                <span>链上领取记录</span>
+                <span id="historyCount" style="color:#888; font-weight:normal; font-size:12px;">共 0 笔</span>
+            </div>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // ======= 配置区 =======
+        const CONTRACT_ADDRESS = "0x5Fa4b57e0E7c24DE3A6971F931EF026FDA338a5E"; 
+        const CLAIM_FEE = "0.005"; 
+        
+        const ABI = [
+            "function getRemainingClaimable(uint256 _cycleId, uint256 _orderAmount) external view returns (uint256)",
+            "function claimedAmount(uint256 _cycleId, address user) external view returns (uint256)",
+            "function claimCompensation(uint256 _cycleId, bytes32[] calldata _merkleProof, uint256 _orderAmount, uint256 _claimAmount) external payable",
+            "event SDTClaimed(address indexed holder, uint256 indexed cycleId, uint256 sdtAmount, uint256 totalClaimed)"
+        ];
+
+        // 项目B 周期1 的 44 条原始数据
+        const RAW_DATA = [
+            ["0xbcf77f26fdc47e1362c77e10f6cc724baab84bb9", "1061.78"],
+            ["0xa337f75de511e3cba4b30285906642b0d6ed7127", "1584.64"],
+            ["0x1b1e1cd49bf885ed82a7650ef82966859718bc85", "112.50"],
+            ["0x7f91f372386928f6a100e576b05cd58c672ae42b", "114.18"],
+            ["0x5d050c9bba4e4f2467dfcf0f3e2243798bc7bc04", "1238.12"],
+            ["0x0e040aa60fba266e6b95e4d0e33f571aeffa5e48", "86.27"],
+            ["0xed06e10a1aa4aed168a1c7fa3c073c9c50ba136c", "197.58"],
+            ["0x3672e79a597dcc64891b72473434764ebe853d7c", "300.06"],
+            ["0x04cbf550f33587e2f2114e51a927973cdc55129b", "386.66"],
+            ["0xec34bda0d1023cfa505e9bd239a06e2e2795c190", "146.72"],
+            ["0x3c26877f33fe5024db86d336150e9878bf9b69cd", "66.16"],
+            ["0x323f2eb44013e67e4f3de3a691d39dc01acfd18c", "387.54"],
+            ["0x0fb8f3e7c96a16cf2dea16f4904f65631c8cb8ae", "100.00"],
+            ["0xde119956db1a71b9d87485d2d7642122d7754d42", "543.42"],
+            ["0xa9c9643015a9b3dafa0b2836ac827fa375308bec", "321.50"],
+            ["0x8b155a8cf9fe4eae95a300a6e93a26000b835045", "388.25"],
+            ["0xe360e44d317ee2effa27168e989d2a881bbb50d7", "1548.09"],
+            ["0x973d6ec17d3689add106959a20814998e01c16d9", "225.00"],
+            ["0x1f38e27eeaa7750379086c7cb965372e96c28c2b", "552.76"],
+            ["0x4788e71c1b7086c14d8b83191ed555f24d91b9b2", "321.50"],
+            ["0x45f63b95ae7672ff9eddc9a7bffdb42faeb336be", "614.01"],
+            ["0xd094515ae7edccd92284d0dcd31e2fbebbcc6d8c", "787.50"],
+            ["0x6981f9327ff9a9f2a4c1f08a09d2c47832a45f00", "874.28"],
+            ["0x243ec2e32d486c7097d44d90c0edc88954ea8fdc", "644.54"],
+            ["0x34ce3b11c56833184cc96dd890c432f67ea57bff", "184.78"],
+            ["0x0b68f69f087231eaf7172602c114cc3f253bd361", "148.95"],
+            ["0x54114082631193565ca2003f894c8ea22364ae87", "112.50"],
+            ["0xbb3904a1f3c24bc828de9ea9dd7dbc46a5a200ca", "414.88"],
+            ["0xb9a8cc23e6350746bd331b253d25e2ce41e8db5e", "559.21"],
+            ["0x9c3324f7a0d295ea4be72fc6a32c2d9226ec5dd8", "549.68"],
+            ["0x29ac741f00a8a3dbe3f9087faaec0cb311f53d54", "639.75"],
+            ["0x9509b7dc08f76d4c8ef9d95ce32b4d0cc1044463", "732.54"],
+            ["0xe0989e41ecf955e2e482505ca9be2bdeaed47e68", "245.43"],
+            ["0x689ec7391c9ce03e5ecb3132b170bc5a9f822216", "679.89"],
+            ["0xf400445966e536b63f63b5b71a2a24816fbf4452", "721.76"],
+            ["0xafc4d08eba75262c9ca9fe3dcd1d9681eae7f35c", "501.50"],
+            ["0xc902bdfbdd6523cab5ff247fbfa8a341c90a2130", "450.00"],
+            ["0x0e9ba572617dfea40df8b2cd27df8f17f3717d40", "330.96"],
+            ["0x33e92f03913b058276bd7c58874fd3f2bffbdd3e", "547.07"],
+            ["0x508ce581ec1899f6a81e051a28b455203b895998", "112.50"],
+            ["0xa2fa1ff790865defe62258db436b22b273909f67", "546.50"],
+            ["0xbfa15c27fb40408c480e03403f6d7ce217c108b4", "215.47"],
+            ["0x412a790b84b98356a2b93cbe023404b548f755bf", "172.24"],
+            ["0xaccf680e4b2a01343a230d1bf2c376c6017fa1dd", "367.83"]
+        ];
+        // =====================
+
+        let provider, signer, userAddress;
+        let merkleTreeData = {}; 
+        let currentCycle = 1;
+
+        // 使用 BSC 官方公共节点来专门查询日志，绕过钱包的限制
+        const readProvider = new ethers.JsonRpcProvider("https://bsc-dataseed.binance.org/");
+
+        async function initMerkleTree() {
+            const leaves = [];
+            RAW_DATA.forEach(([addr, amountStr]) => {
+                const checksumAddr = ethers.getAddress(addr);
+                const amountWei = ethers.parseUnits(amountStr, 18); 
+                const leafHash = ethers.solidityPackedKeccak256(["address", "uint256"], [checksumAddr, amountWei]);
+                leaves.push(leafHash);
+                merkleTreeData[checksumAddr.toLowerCase()] = { amountWei: amountWei, amountStr: amountStr, leafHash: leafHash };
+            });
+
+            leaves.sort();
+            let layers = [leaves.slice()];
+            let currentLayer = leaves.slice();
+
+            while (currentLayer.length > 1) {
+                const nextLayer = [];
+                for (let i = 0; i < currentLayer.length; i += 2) {
+                    if (i + 1 < currentLayer.length) {
+                        const a = currentLayer[i];
+                        const b = currentLayer[i + 1];
+                        const parentHash = a < b ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b]) : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
+                        nextLayer.push(parentHash);
+                    } else {
+                        nextLayer.push(currentLayer[i]);
+                    }
+                }
+                layers.push(nextLayer.slice());
+                currentLayer = nextLayer;
+            }
+            
+            for (let addr in merkleTreeData) {
+                let currentHash = merkleTreeData[addr].leafHash;
+                let proof = [];
+                for (let i = 0; i < layers.length - 1; i++) {
+                    const layer = layers[i];
+                    const index = layer.indexOf(currentHash);
+                    let siblingIndex = index % 2 === 0 ? index + 1 : index - 1;
+                    if (siblingIndex < layer.length) {
+                        proof.push(layer[siblingIndex]);
+                        const siblingHash = layer[siblingIndex];
+                        currentHash = currentHash < siblingHash ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [currentHash, siblingHash]) : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [siblingHash, currentHash]);
+                    }
+                }
+                merkleTreeData[addr].proof = proof;
+            }
+        }
+
+        const connectBtn = document.getElementById('connectBtn');
+        const claimBtn = document.getElementById('claimBtn');
+        const statusDiv = document.getElementById('status');
+        const dataBox = document.getElementById('dataBox');
+        const loadingDiv = document.getElementById('loading');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const historyCount = document.getElementById('historyCount');
+
+        document.querySelectorAll('.cycle-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.cycle-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCycle = parseInt(e.target.dataset.cycle);
+                if (userAddress) {
+                    checkClaimable();
+                    fetchHistory();
+                }
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadingDiv.style.display = 'block';
+            try {
+                await initMerkleTree();
+                loadingDiv.style.display = 'none';
+                connectBtn.disabled = false;
+                connectBtn.innerText = "连接钱包";
+            } catch (err) {
+                loadingDiv.style.display = 'none';
+                statusDiv.innerText = "本地数据初始化失败，请刷新重试。";
+            }
+        });
+
+        connectBtn.addEventListener('click', async () => {
+            if (window.ethereum) {
+                try {
+                    provider = new ethers.BrowserProvider(window.ethereum);
+                    await provider.send("eth_requestAccounts", []);
+                    signer = await provider.getSigner();
+                    userAddress = (await signer.getAddress()).toLowerCase();
+                    
+                    connectBtn.innerText = userAddress.substring(0,6) + "..." + userAddress.substring(userAddress.length-4);
+                    connectBtn.disabled = true;
+
+                    if (merkleTreeData[userAddress]) {
+                        document.getElementById('userAddr').innerText = userAddress.substring(0,6) + "..." + userAddress.substring(userAddress.length-4);
+                        document.getElementById('orderAmountDisplay').innerText = merkleTreeData[userAddress].amountStr + " U";
+                        dataBox.style.display = "block";
+                        claimBtn.style.display = "block";
+                        historySection.style.display = "block";
+                        await checkClaimable();
+                        await fetchHistory();
+                    } else {
+                        statusDiv.innerText = "当前钱包不在补偿名单中。";
+                    }
+                } catch (error) {
+                    statusDiv.innerText = "连接失败: " + error.message;
+                }
+            } else {
+                statusDiv.innerText = "⚠️ 请在 TokenPocket 或 MetaMask 等钱包内置浏览器中打开本页面。";
+            }
+        });
+
+        async function checkClaimable() {
+            const userData = merkleTreeData[userAddress];
+            if (!userData) return;
+
+            try {
+                statusDiv.innerText = "正在查询链上数据...";
+                statusDiv.className = "status";
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+                
+                const amountWei = await contract.getRemainingClaimable(currentCycle, userData.amountWei);
+                const amountStr = ethers.formatUnits(amountWei, 18);
+                document.getElementById('claimableAmount').innerText = parseFloat(amountStr).toFixed(6) + " SDT";
+                
+                const claimedWei = await contract.claimedAmount(currentCycle, userAddress);
+                const claimedStr = ethers.formatUnits(claimedWei, 18);
+                document.getElementById('claimedTotal').innerText = parseFloat(claimedStr).toFixed(6) + " SDT";
+
+                statusDiv.innerText = "";
+                claimBtn.disabled = false;
+            } catch (error) {
+                statusDiv.innerText = "查询失败，可能网络拥堵，请刷新重试。";
+            }
+        }
+
+        async function fetchHistory() {
+            historyList.innerHTML = "<div style='color:#888; text-align:center; padding:10px;'>正在拉取近期链上记录...</div>";
+            try {
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
+                const currentBlock = await readProvider.getBlockNumber();
+                const fromBlock = currentBlock - 5000; 
+                
+                const filter = contract.filters.SDTClaimed(userAddress, currentCycle);
+                const events = await contract.queryFilter(filter, fromBlock, "latest");
+
+                if (events.length === 0) {
+                    historyList.innerHTML = `<div style='text-align:center; padding:15px;'>
+                        <div style='color:#888; font-size:12px; margin-bottom:8px;'>近期暂无领取明细</div>
+                        <a href="https://bscscan.com/address/${userAddress}" target="_blank" style="color:var(--primary); font-size:13px; text-decoration:none; border:1px solid var(--primary); padding:4px 10px; border-radius:6px;">去 BscScan 查看全部</a>
+                    </div>`;
+                    historyCount.innerText = "近期 0 笔";
+                    return;
+                }
+
+                historyCount.innerText = `共 ${events.length} 笔`;
+                historyList.innerHTML = "";
+
+                for (let i = events.length - 1; i >= 0; i--) {
+                    const ev = events[i];
+                    const amountStr = parseFloat(ethers.formatUnits(ev.args.sdtAmount, 18)).toFixed(6);
+                    
+                    const block = await readProvider.getBlock(ev.blockNumber);
+                    const date = new Date(block.timestamp * 1000);
+                    const timeStr = `${date.getMonth()+1}-${date.getDate()} ${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'history-item';
+                    itemDiv.innerHTML = `
+                        <div>
+                            <span class="history-time">${timeStr}</span>
+                            <a href="https://bscscan.com/tx/${ev.transactionHash}" target="_blank" class="history-link">详情</a>
+                        </div>
+                        <div class="history-amount">+${amountStr} SDT</div>
+                    `;
+                    historyList.appendChild(itemDiv);
+                }
+
+            } catch (error) {
+                console.error("查询历史失败", error);
+                historyList.innerHTML = `<div style='text-align:center; padding:15px;'>
+                    <div style='color:#d93025; font-size:12px; margin-bottom:8px;'>节点繁忙，无法拉取明细</div>
+                    <a href="https://bscscan.com/address/${userAddress}" target="_blank" style="color:var(--primary); font-size:13px; text-decoration:none; border:1px solid var(--primary); padding:4px 10px; border-radius:6px;">去 BscScan 查看全部</a>
+                </div>`;
+            }
+        }
+
+        claimBtn.addEventListener('click', async () => {
+            const userData = merkleTreeData[userAddress];
+            if (!userData) return;
+
+            try {
+                claimBtn.disabled = true;
+                claimBtn.innerText = "交易发送中，请确认...";
+                statusDiv.className = "status";
+                statusDiv.innerText = "请在钱包中确认交易并支付 Gas 费及 0.005 BNB 手续费。";
+
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+                const tx = await contract.claimCompensation(currentCycle, userData.proof, userData.amountWei, 0, { value: ethers.parseEther(CLAIM_FEE) });
+
+                statusDiv.innerText = "交易已提交，等待链上确认... \nHash: " + tx.hash;
+                await tx.wait();
+                
+                statusDiv.className = "status success";
+                statusDiv.innerText = "🎉 领取成功！补偿已打入您的钱包。";
+                claimBtn.innerText = "已领取";
+                await checkClaimable(); 
+                await fetchHistory(); 
+
+            } catch (error) {
+                console.error(error);
+                claimBtn.disabled = false;
+                claimBtn.innerText = "一键领取";
+                statusDiv.className = "status";
+                
+                if (error.reason) {
+                    statusDiv.innerText = "❌ 失败: " + error.reason;
+                } else if (error.message.includes("user rejected")) {
+                    statusDiv.innerText = "❌ 您取消了交易。";
+                } else {
+                    statusDiv.innerText = "❌ 交易失败，请确保钱包有足够的 BNB 且当前有可领额度。";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
