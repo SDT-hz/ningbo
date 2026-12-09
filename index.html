@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>宁波社区SDT竞技 </title>
+    <title>SDT游戏竞技</title>
     <style>
         :root { --primary: #6b38fb; --bg: #f5f7fa; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; box-sizing: border-box; }
         .card { background: white; border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); text-align: center; margin-top: 5vh; margin-bottom: 5vh;}
         
+        /* ✅ 补回了 LOGO 的样式 */
         .logo-container { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .logo-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         .logo-text { font-size: 22px; font-weight: bold; color: var(--primary); }
         
         .subtitle { color: #666; font-size: 12px; margin-bottom: 25px; line-height: 1.6; text-align: justify; padding: 0 5px; background: #fdfdfd; border-left: 3px solid var(--primary); padding-left: 10px; text-align: left;}
@@ -48,8 +50,10 @@
 <body>
 
     <div class="card">
+        <!-- ✅ 补回了 <img> 标签 -->
         <div class="logo-container">
-            <div class="logo-text">宁波社区-SDT竞技</div>
+            <img src="./logo.png" alt="Logo" class="logo-img">
+            <div class="logo-text">宁波社区- SDT竞技</div>
         </div>
         
         <div class="subtitle">
@@ -102,7 +106,8 @@
 
     <script>
         // ======= 配置区 =======
-        const CONTRACT_ADDRESS = "0x24f637e899f22ec23780c130c53402f4ab3e1ab7";
+        // 项目B的合约地址
+        const CONTRACT_ADDRESS = "0x24f637e899f22ec23780c130c53402f4ab3e1ab7"; 
         const CLAIM_FEE = "0.005"; 
         
         const ABI = [
@@ -165,7 +170,6 @@
         let merkleTreeData = {}; 
         let currentCycle = 1;
 
-        // 使用 BSC 官方公共节点来专门查询日志，绕过钱包的限制
         const readProvider = new ethers.JsonRpcProvider("https://bsc-dataseed.binance.org/");
 
         async function initMerkleTree() {
