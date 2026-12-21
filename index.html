@@ -8,14 +8,13 @@
         :root { --primary: #6b38fb; --bg: #f5f7fa; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; box-sizing: border-box; }
         .card { background: white; border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); text-align: center; margin-top: 5vh; margin-bottom: 5vh;}
-        
-        /* ✅ 补回了 LOGO 的样式 */
+
         .logo-container { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px; }
         .logo-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         .logo-text { font-size: 22px; font-weight: bold; color: var(--primary); }
-        
-        .subtitle { color: #666; font-size: 12px; margin-bottom: 25px; line-height: 1.6; text-align: justify; padding: 0 5px; background: #fdfdfd; border-left: 3px solid var(--primary); padding-left: 10px; text-align: left;}
-        
+
+        .subtitle { color: #666; font-size: 12px; margin-bottom: 25px; line-height: 1.6; text-align: left; padding: 0 5px 0 10px; background: #fdfdfd; border-left: 3px solid var(--primary); }
+
         .cycle-selector { display: flex; background: #f0f0f0; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
         .cycle-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-size: 15px; font-weight: bold; color: #666; cursor: pointer; transition: all 0.2s; }
         .cycle-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
@@ -25,15 +24,15 @@
         .info-row:last-child { margin-bottom: 0; }
         .info-row span:last-child { font-weight: bold; color: #333; }
         .highlight-amount { color: var(--primary) !important; font-size: 18px; }
-        
+
         button.action-btn { width: 100%; padding: 16px; font-size: 16px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
         #connectBtn { background-color: #333; color: white; }
         #claimBtn { background-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(107, 56, 251, 0.3); }
         button:disabled { background-color: #ccc !important; cursor: not-allowed; box-shadow: none !important; }
-        
+
         .status { margin-top: 15px; font-size: 13px; color: #d93025; word-break: break-all; line-height: 1.5; }
         .success { color: #188038; }
-        
+
         .history-section { margin-top: 25px; text-align: left; display: none; }
         .history-title { font-size: 15px; font-weight: bold; color: #333; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px; display: flex; justify-content: space-between; }
         .history-list { max-height: 200px; overflow-y: auto; font-size: 13px; }
@@ -42,7 +41,7 @@
         .history-time { color: #888; font-size: 12px; }
         .history-amount { color: #188038; font-weight: bold; }
         .history-link { color: var(--primary); text-decoration: none; font-size: 12px; margin-left: 5px; }
-        
+
         .loading { display: none; margin-top: 20px; color: var(--primary); font-weight: bold; }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
@@ -50,12 +49,11 @@
 <body>
 
     <div class="card">
-        <!-- ✅ 补回了 <img> 标签 -->
         <div class="logo-container">
             <img src="./logo.png" alt="Logo" class="logo-img">
             <div class="logo-text">宁波社区- SDT竞技</div>
         </div>
-        
+
         <div class="subtitle">
             去中心化资产备用领取通道：该通道完全使用 GitHub 永久开源静态页面实现，无任何后端服务器。将合约数据抓取后，在本地生成 Proof，实现一键领取。
         </div>
@@ -91,7 +89,7 @@
         </div>
 
         <button id="claimBtn" class="action-btn" style="display: none;" disabled>一键领取</button>
-        
+
         <div id="status" class="status"></div>
         <div id="loading" class="loading">正在本地构建 Merkle Tree 及 Proof 数据，请稍候...</div>
 
@@ -106,10 +104,9 @@
 
     <script>
         // ======= 配置区 =======
-        // 项目B的合约地址
-        const CONTRACT_ADDRESS = "0x24f637e899f22ec23780c130c53402f4ab3e1ab7"; 
-        const CLAIM_FEE = "0.005"; 
-        
+        const CONTRACT_ADDRESS = "0x24f637e899f22ec23780c130c53402f4ab3e1ab7";
+        const CLAIM_FEE = "0.005";
+
         const ABI = [
             "function getRemainingClaimable(uint256 _cycleId, uint256 _orderAmount) external view returns (uint256)",
             "function claimedAmount(uint256 _cycleId, address user) external view returns (uint256)",
@@ -117,8 +114,8 @@
             "event SDTClaimed(address indexed holder, uint256 indexed cycleId, uint256 sdtAmount, uint256 totalClaimed)"
         ];
 
-        // 项目B 周期1 的 44 条原始数据
-        const RAW_DATA = [
+        // 周期1：44条（完全保留原版）
+        const CYCLE1_DATA = [
             ["0xbcf77f26fdc47e1362c77e10f6cc724baab84bb9", "1061.78"],
             ["0xa337f75de511e3cba4b30285906642b0d6ed7127", "1584.64"],
             ["0x1b1e1cd49bf885ed82a7650ef82966859718bc85", "112.50"],
@@ -164,22 +161,109 @@
             ["0x412a790b84b98356a2b93cbe023404b548f755bf", "172.24"],
             ["0xaccf680e4b2a01343a230d1bf2c376c6017fa1dd", "367.83"]
         ];
+
+        // 周期2：73条
+        const CYCLE2_DATA = [
+            ["0xbcf77f26fdc47e1362c77e10f6cc724baab84bb9", "65708.18"],
+            ["0xa337f75de511e3cba4b30285906642b0d6ed7127", "40862.07"],
+            ["0x1b1e1cd49bf885ed82a7650ef82966859718bc85", "204.26"],
+            ["0x7f91f372386928f6a100e576b05cd58c672ae42b", "206320.22"],
+            ["0x5d050c9bba4e4f2467dfcf0f3e2243798bc7bc04", "148302.55"],
+            ["0x48ffec0a5b2928ef01e03c71dd83ef204fa7955a", "4921.43"],
+            ["0x5f6a699241e8adcaf232b81afb66ed09f1a2af85", "1953.54"],
+            ["0x0e040aa60fba266e6b95e4d0e33f571aeffa5e48", "7182.72"],
+            ["0x7cc0f951d610c13dc49c59eb804b2f0fb7ab440f", "768.02"],
+            ["0x580dbd54eafc29f6303ba50f68ef0c6fc4e48d6c", "800.06"],
+            ["0x602c9671695339431b94515f8acda6738b133343", "5014.55"],
+            ["0xed06e10a1aa4aed168a1c7fa3c073c9c50ba136c", "146133.82"],
+            ["0x3319a341acf3b09b189257b3a7abf423b32a30d1", "35650.48"],
+            ["0x60db95080a1f3374a906da3a30ab13ad6ade49bd", "137600.00"],
+            ["0x3672e79a597dcc64891b72473434764ebe853d7c", "59574.01"],
+            ["0x68adf1b7b146ca44d6b2dc03744704e42265ad88", "22557.91"],
+            ["0xec34bda0d1023cfa505e9bd239a06e2e2795c190", "9961.74"],
+            ["0x9e7d5ab6e01f1fa4e9051b1e271045a205d8a942", "6578.12"],
+            ["0x415e5a00584afbafb25d6101719711088ece9f8e", "75037.36"],
+            ["0x323f2eb44013e67e4f3de3a691d39dc01acfd18c", "16082.62"],
+            ["0x74fd166dec2ffc4a78c81ca3fb2574bce89154eb", "16387.90"],
+            ["0x63b22e162a753ea84f32a78214e5e1f3e19af201", "1296.72"],
+            ["0xab7f9671aa5d6f4e34586238e2055444ff81e74c", "25568.88"],
+            ["0x5b64f2cc146be403e7f2c6ce7d9e6e2e7224ad59", "108500.00"],
+            ["0xaca187bbf1aa970a93009602f72721062d84ec7d", "172868.88"],
+            ["0x0941b6dcf4917528b8325f8e345fac91ceeabe07", "39254.39"],
+            ["0xde119956db1a71b9d87485d2d7642122d7754d42", "53933.24"],
+            ["0x026b1171c479df31980849c53de048ca3f97c440", "55038.65"],
+            ["0xa81a3a8623df48be779b9d492096e3071bdea885", "6921.78"],
+            ["0x8b155a8cf9fe4eae95a300a6e93a26000b835045", "191448.01"],
+            ["0xe360e44d317ee2effa27168e989d2a881bbb50d7", "191252.17"],
+            ["0xf3795111a3a7e3573842c19fc9172c9bddcca97f", "6552.06"],
+            ["0xe3076638f5010c52e9c3a4a917158fdb0aee660c", "13565.79"],
+            ["0x1bf4c2e9f2d3ccf591699f8106ee3cda285ef3e6", "1291.44"],
+            ["0x29764c82fc83d70c8248ec1c689361014d27052c", "391.56"],
+            ["0xa1205ec063ed80f725467aaddf8ed21def29d015", "1216.66"],
+            ["0x1f38e27eeaa7750379086c7cb965372e96c28c2b", "1416.16"],
+            ["0x856da1a0ce086b167a90600a7fe43efeacec1be0", "4206.77"],
+            ["0x42205734962f661376d04e65ee41ed45fe7b02a6", "501.55"],
+            ["0x4788e71c1b7086c14d8b83191ed555f24d91b9b2", "572.71"],
+            ["0x0b103269b1e69766da0f273e237767a029474525", "2662.51"],
+            ["0x058ea205ea29321076e3818d0f546673033cddc0", "279.16"],
+            ["0x0fe8dd15160d51785a636c43e2613b77a6812012", "247307.89"],
+            ["0x4b7e66a76e03f72e60470f4e4dbf0ac27fc66718", "1068.56"],
+            ["0x0bb85480be727db61d7380e91a05d850e67a218d", "225.59"],
+            ["0x6981f9327ff9a9f2a4c1f08a09d2c47832a45f00", "15279.53"],
+            ["0x243ec2e32d486c7097d44d90c0edc88954ea8fdc", "11615.05"],
+            ["0x462d2a79aa4f918a68e10126a2b81d517d98e08e", "591.69"],
+            ["0x34ce3b11c56833184cc96dd890c432f67ea57bff", "12742.76"],
+            ["0x0b68f69f087231eaf7172602c114cc3f253bd361", "3440.84"],
+            ["0x54114082631193565ca2003f894c8ea22364ae87", "1953.35"],
+            ["0x3f98a7e4f340b2682aa098b55836ab5ed1a892f7", "1453.66"],
+            ["0xbb3904a1f3c24bc828de9ea9dd7dbc46a5a200ca", "15629.98"],
+            ["0x9c3324f7a0d295ea4be72fc6a32c2d9226ec5dd8", "53535.72"],
+            ["0x34b140126cb56c5023c0f259a396207954e8126e", "17912.59"],
+            ["0x852d9b6cfa5ea930cae89252144da04e93d1f579", "3379.39"],
+            ["0xfa280ed253dbaee136c6f8f74303144874d033e7", "2609.11"],
+            ["0x29ac741f00a8a3dbe3f9087faaec0cb311f53d54", "12722.34"],
+            ["0x9a5d5f1a8b3184f1365fb0426859a769448e435a", "2660.36"],
+            ["0x3a4b6e023b4755404117a762f902bd67c0426a9f", "15904.38"],
+            ["0x826f50040c692332f8104c7938fe54e98fc9f9e4", "419.98"],
+            ["0x6708c6d554bfaddf0c1e44bbf37c4e8850e0df10", "1132.17"],
+            ["0xdee838023edf348be0637cb3c89099c234cd8ae9", "935.51"],
+            ["0xb34a9cf0a026eca07fb0bf8ed6456b0144d108a1", "164659.25"],
+            ["0x67beec2c3ce92d3780da8460093e9d0edcaba8aa", "163565.02"],
+            ["0x9509b7dc08f76d4c8ef9d95ce32b4d0cc1044463", "135085.93"],
+            ["0xe0989e41ecf955e2e482505ca9be2bdeaed47e68", "117134.56"],
+            ["0x1f9083456a5ad5583c302769b0986d8afb5654b8", "142539.12"],
+            ["0x689ec7391c9ce03e5ecb3132b170bc5a9f822216", "168521.08"],
+            ["0xf400445966e536b63f63b5b71a2a24816fbf4452", "193460.75"],
+            ["0xcbab8e9805bdc9b383ba1151ed7017480b59bbc3", "156298.52"],
+            ["0xafc4d08eba75262c9ca9fe3dcd1d9681eae7f35c", "98558.32"],
+            ["0xc902bdfbdd6523cab5ff247fbfa8a341c90a2130", "169308.85"]
+        ];
+
+        const CYCLE_RAW_DATA = { 1: CYCLE1_DATA, 2: CYCLE2_DATA };
         // =====================
 
         let provider, signer, userAddress;
-        let merkleTreeData = {}; 
+        let merkleTreeByCycle = { 1: {}, 2: {} };
         let currentCycle = 1;
 
         const readProvider = new ethers.JsonRpcProvider("https://bsc-dataseed.binance.org/");
+        const contractInterface = new ethers.Interface(ABI);
 
-        async function initMerkleTree() {
+        // 严格还原周期1原版树构建逻辑
+        function buildOriginalMerkleTree(rawData) {
+            const treeMap = {};
             const leaves = [];
-            RAW_DATA.forEach(([addr, amountStr]) => {
+
+            rawData.forEach(([addr, amountStr]) => {
                 const checksumAddr = ethers.getAddress(addr);
-                const amountWei = ethers.parseUnits(amountStr, 18); 
+                const amountWei = ethers.parseUnits(amountStr, 18);
                 const leafHash = ethers.solidityPackedKeccak256(["address", "uint256"], [checksumAddr, amountWei]);
                 leaves.push(leafHash);
-                merkleTreeData[checksumAddr.toLowerCase()] = { amountWei: amountWei, amountStr: amountStr, leafHash: leafHash };
+                treeMap[checksumAddr.toLowerCase()] = {
+                    amountWei,
+                    amountStr,
+                    leafHash
+                };
             });
 
             leaves.sort();
@@ -192,7 +276,9 @@
                     if (i + 1 < currentLayer.length) {
                         const a = currentLayer[i];
                         const b = currentLayer[i + 1];
-                        const parentHash = a < b ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b]) : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
+                        const parentHash = a < b
+                            ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b])
+                            : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
                         nextLayer.push(parentHash);
                     } else {
                         nextLayer.push(currentLayer[i]);
@@ -201,9 +287,9 @@
                 layers.push(nextLayer.slice());
                 currentLayer = nextLayer;
             }
-            
-            for (let addr in merkleTreeData) {
-                let currentHash = merkleTreeData[addr].leafHash;
+
+            for (let addr in treeMap) {
+                let currentHash = treeMap[addr].leafHash;
                 let proof = [];
                 for (let i = 0; i < layers.length - 1; i++) {
                     const layer = layers[i];
@@ -212,98 +298,239 @@
                     if (siblingIndex < layer.length) {
                         proof.push(layer[siblingIndex]);
                         const siblingHash = layer[siblingIndex];
-                        currentHash = currentHash < siblingHash ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [currentHash, siblingHash]) : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [siblingHash, currentHash]);
+                        currentHash = currentHash < siblingHash
+                            ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [currentHash, siblingHash])
+                            : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [siblingHash, currentHash]);
                     }
                 }
-                merkleTreeData[addr].proof = proof;
+                treeMap[addr].proof = proof;
             }
+
+            return treeMap;
         }
 
-        const connectBtn = document.getElementById('connectBtn');
-        const claimBtn = document.getElementById('claimBtn');
-        const statusDiv = document.getElementById('status');
-        const dataBox = document.getElementById('dataBox');
-        const loadingDiv = document.getElementById('loading');
-        const historySection = document.getElementById('historySection');
-        const historyList = document.getElementById('historyList');
-        const historyCount = document.getElementById('historyCount');
+        async function initAllMerkleTrees() {
+            merkleTreeByCycle[1] = buildOriginalMerkleTree(CYCLE_RAW_DATA[1]);
+            merkleTreeByCycle[2] = buildOriginalMerkleTree(CYCLE_RAW_DATA[2]);
+        }
 
-        document.querySelectorAll('.cycle-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.cycle-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                currentCycle = parseInt(e.target.dataset.cycle);
+        function hashPairSorted(a, b) {
+            return a < b
+                ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b])
+                : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
+        }
+
+        function computeLeafHash(addr, amountWei, cycleId, leafMode) {
+            const checksumAddr = ethers.getAddress(addr);
+            if (leafMode === "packed") {
+                return ethers.solidityPackedKeccak256(["address", "uint256"], [checksumAddr, amountWei]);
+            }
+            if (leafMode === "abiEncode") {
+                return ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["address", "uint256"], [checksumAddr, amountWei]));
+            }
+            if (leafMode === "packedCycleFirst") {
+                return ethers.solidityPackedKeccak256(["uint256", "address", "uint256"], [cycleId, checksumAddr, amountWei]);
+            }
+            return ethers.solidityPackedKeccak256(["address", "uint256", "uint256"], [checksumAddr, amountWei, cycleId]);
+        }
+
+        // 生成多套候选 Proof，用于自动匹配链上 Merkle Root
+        function generateProofVariants(rawData, targetAddrLower, cycleId) {
+            const variants = [];
+            const leafModes = ["packed", "abiEncode", "packedCycleFirst", "packedCycleLast"];
+            const orderModes = ["hashSort", "original", "addressSort"];
+            const oddModes = ["promote", "duplicate"];
+
+            for (const leafMode of leafModes) {
+                const nodes = rawData.map(([addr, amountStr], idx) => {
+                    const checksumAddr = ethers.getAddress(addr);
+                    const amountWei = ethers.parseUnits(amountStr, 18);
+                    const leafHash = computeLeafHash(checksumAddr, amountWei, cycleId, leafMode);
+                    return {
+                        addrLower: checksumAddr.toLowerCase(),
+                        checksumAddr,
+                        amountWei,
+                        amountStr,
+                        leafHash,
+                        originalIndex: idx
+                    };
+                });
+
+                const targetNode = nodes.find(n => n.addrLower === targetAddrLower);
+                if (!targetNode) continue;
+
+                for (const orderMode of orderModes) {
+                    let ordered = nodes.slice();
+                    if (orderMode === "hashSort") {
+                        ordered.sort((x, y) => (x.leafHash < y.leafHash ? -1 : x.leafHash > y.leafHash ? 1 : 0));
+                    } else if (orderMode === "addressSort") {
+                        ordered.sort((x, y) => (x.addrLower < y.addrLower ? -1 : x.addrLower > y.addrLower ? 1 : 0));
+                    } else {
+                        ordered.sort((x, y) => x.originalIndex - y.originalIndex);
+                    }
+
+                    for (const oddMode of oddModes) {
+                        const leaves = ordered.map(n => n.leafHash);
+                        const layers = [leaves.slice()];
+                        let currentLayer = leaves.slice();
+
+                        while (currentLayer.length > 1) {
+                            const nextLayer = [];
+                            for (let i = 0; i < currentLayer.length; i += 2) {
+                                if (i + 1 < currentLayer.length) {
+                                    nextLayer.push(hashPairSorted(currentLayer[i], currentLayer[i + 1]));
+                                } else {
+                                    if (oddMode === "promote") {
+                                        nextLayer.push(currentLayer[i]);
+                                    } else {
+                                        nextLayer.push(hashPairSorted(currentLayer[i], currentLayer[i]));
+                                    }
+                                }
+                            }
+                            layers.push(nextLayer.slice());
+                            currentLayer = nextLayer;
+                        }
+
+                        let currentHash = targetNode.leafHash;
+                        let proof = [];
+                        for (let i = 0; i < layers.length - 1; i++) {
+                            const layer = layers[i];
+                            const index = layer.indexOf(currentHash);
+                            if (index === -1) break;
+                            const siblingIndex = index % 2 === 0 ? index + 1 : index - 1;
+                            if (siblingIndex < layer.length) {
+                                const siblingHash = layer[siblingIndex];
+                                proof.push(siblingHash);
+                                currentHash = hashPairSorted(currentHash, siblingHash);
+                            } else if (oddMode === "duplicate") {
+                                proof.push(currentHash);
+                                currentHash = hashPairSorted(currentHash, currentHash);
+                            }
+                        }
+
+                        const key = `${leafMode}|${orderMode}|${oddMode}`;
+                        if (!variants.some(v => v.key === key)) {
+                            variants.push({
+                                key,
+                                proof,
+                                root: layers[layers.length - 1][0],
+                                amountWei: targetNode.amountWei,
+                                amountStr: targetNode.amountStr
+                            });
+                        }
+                    }
+                }
+            }
+
+            return variants;
+        }
+
+        const connectBtn = document.getElementById("connectBtn");
+        const claimBtn = document.getElementById("claimBtn");
+        const statusDiv = document.getElementById("status");
+        const dataBox = document.getElementById("dataBox");
+        const loadingDiv = document.getElementById("loading");
+        const historySection = document.getElementById("historySection");
+        const historyList = document.getElementById("historyList");
+        const historyCount = document.getElementById("historyCount");
+
+        document.querySelectorAll(".cycle-btn").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                document.querySelectorAll(".cycle-btn").forEach(b => b.classList.remove("active"));
+                e.target.classList.add("active");
+                currentCycle = parseInt(e.target.dataset.cycle, 10);
                 if (userAddress) {
-                    checkClaimable();
-                    fetchHistory();
+                    await checkClaimable();
+                    await fetchHistory();
                 }
             });
         });
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            loadingDiv.style.display = 'block';
+        window.addEventListener("DOMContentLoaded", async () => {
+            loadingDiv.style.display = "block";
             try {
-                await initMerkleTree();
-                loadingDiv.style.display = 'none';
+                await initAllMerkleTrees();
+                loadingDiv.style.display = "none";
                 connectBtn.disabled = false;
                 connectBtn.innerText = "连接钱包";
             } catch (err) {
-                loadingDiv.style.display = 'none';
+                console.error(err);
+                loadingDiv.style.display = "none";
                 statusDiv.innerText = "本地数据初始化失败，请刷新重试。";
             }
         });
 
-        connectBtn.addEventListener('click', async () => {
-            if (window.ethereum) {
-                try {
-                    provider = new ethers.BrowserProvider(window.ethereum);
-                    await provider.send("eth_requestAccounts", []);
-                    signer = await provider.getSigner();
-                    userAddress = (await signer.getAddress()).toLowerCase();
-                    
-                    connectBtn.innerText = userAddress.substring(0,6) + "..." + userAddress.substring(userAddress.length-4);
-                    connectBtn.disabled = true;
-
-                    if (merkleTreeData[userAddress]) {
-                        document.getElementById('userAddr').innerText = userAddress.substring(0,6) + "..." + userAddress.substring(userAddress.length-4);
-                        document.getElementById('orderAmountDisplay').innerText = merkleTreeData[userAddress].amountStr + " U";
-                        dataBox.style.display = "block";
-                        claimBtn.style.display = "block";
-                        historySection.style.display = "block";
-                        await checkClaimable();
-                        await fetchHistory();
-                    } else {
-                        statusDiv.innerText = "当前钱包不在补偿名单中。";
-                    }
-                } catch (error) {
-                    statusDiv.innerText = "连接失败: " + error.message;
-                }
-            } else {
+        connectBtn.addEventListener("click", async () => {
+            if (!window.ethereum) {
                 statusDiv.innerText = "⚠️ 请在 TokenPocket 或 MetaMask 等钱包内置浏览器中打开本页面。";
+                return;
+            }
+
+            try {
+                provider = new ethers.BrowserProvider(window.ethereum);
+                await provider.send("eth_requestAccounts", []);
+                signer = await provider.getSigner();
+                userAddress = (await signer.getAddress()).toLowerCase();
+
+                connectBtn.innerText = userAddress.substring(0, 6) + "..." + userAddress.substring(userAddress.length - 4);
+                connectBtn.disabled = true;
+
+                await checkClaimable();
+                await fetchHistory();
+            } catch (error) {
+                console.error(error);
+                statusDiv.innerText = "连接失败: " + (error.message || "未知错误");
             }
         });
 
         async function checkClaimable() {
-            const userData = merkleTreeData[userAddress];
-            if (!userData) return;
+            const userData = merkleTreeByCycle[currentCycle]?.[userAddress];
+            statusDiv.className = "status";
+
+            if (!userData) {
+                dataBox.style.display = "none";
+                claimBtn.style.display = "none";
+                historySection.style.display = "none";
+                statusDiv.innerText = `当前钱包不在周期 #${currentCycle} 的补偿名单中。`;
+                return;
+            }
+
+            document.getElementById("userAddr").innerText =
+                userAddress.substring(0, 6) + "..." + userAddress.substring(userAddress.length - 4);
+            document.getElementById("orderAmountDisplay").innerText = userData.amountStr + " U";
+            document.getElementById("claimableAmount").innerText = "查询中...";
+            document.getElementById("claimedTotal").innerText = "查询中...";
+
+            dataBox.style.display = "block";
+            claimBtn.style.display = "block";
+            historySection.style.display = "block";
+            claimBtn.disabled = true;
+            claimBtn.innerText = "一键领取 周期 #" + currentCycle;
 
             try {
                 statusDiv.innerText = "正在查询链上数据...";
-                statusDiv.className = "status";
-                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-                
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider || readProvider);
+
                 const amountWei = await contract.getRemainingClaimable(currentCycle, userData.amountWei);
                 const amountStr = ethers.formatUnits(amountWei, 18);
-                document.getElementById('claimableAmount').innerText = parseFloat(amountStr).toFixed(6) + " SDT";
-                
+                document.getElementById("claimableAmount").innerText = parseFloat(amountStr).toFixed(6) + " SDT";
+
                 const claimedWei = await contract.claimedAmount(currentCycle, userAddress);
                 const claimedStr = ethers.formatUnits(claimedWei, 18);
-                document.getElementById('claimedTotal').innerText = parseFloat(claimedStr).toFixed(6) + " SDT";
+                document.getElementById("claimedTotal").innerText = parseFloat(claimedStr).toFixed(6) + " SDT";
 
                 statusDiv.innerText = "";
-                claimBtn.disabled = false;
+                if (amountWei <= 0n) {
+                    claimBtn.disabled = true;
+                    claimBtn.innerText = "周期 #" + currentCycle + " 已领完";
+                } else {
+                    claimBtn.disabled = false;
+                    claimBtn.innerText = "一键领取 周期 #" + currentCycle;
+                }
             } catch (error) {
+                console.error(error);
                 statusDiv.innerText = "查询失败，可能网络拥堵，请刷新重试。";
+                claimBtn.disabled = true;
             }
         }
 
@@ -312,8 +539,8 @@
             try {
                 const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
                 const currentBlock = await readProvider.getBlockNumber();
-                const fromBlock = currentBlock - 5000; 
-                
+                const fromBlock = Math.max(0, currentBlock - 50000);
+
                 const filter = contract.filters.SDTClaimed(userAddress, currentCycle);
                 const events = await contract.queryFilter(filter, fromBlock, "latest");
 
@@ -332,13 +559,13 @@
                 for (let i = events.length - 1; i >= 0; i--) {
                     const ev = events[i];
                     const amountStr = parseFloat(ethers.formatUnits(ev.args.sdtAmount, 18)).toFixed(6);
-                    
+
                     const block = await readProvider.getBlock(ev.blockNumber);
                     const date = new Date(block.timestamp * 1000);
-                    const timeStr = `${date.getMonth()+1}-${date.getDate()} ${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+                    const timeStr = `${date.getMonth() + 1}-${date.getDate()} ${date.getHours().toString().padStart(2, "0")}:${date.getMinutes().toString().padStart(2, "0")}`;
 
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'history-item';
+                    const itemDiv = document.createElement("div");
+                    itemDiv.className = "history-item";
                     itemDiv.innerHTML = `
                         <div>
                             <span class="history-time">${timeStr}</span>
@@ -348,7 +575,6 @@
                     `;
                     historyList.appendChild(itemDiv);
                 }
-
             } catch (error) {
                 console.error("查询历史失败", error);
                 historyList.innerHTML = `<div style='text-align:center; padding:15px;'>
@@ -358,40 +584,134 @@
             }
         }
 
-        claimBtn.addEventListener('click', async () => {
-            const userData = merkleTreeData[userAddress];
-            if (!userData) return;
+        async function findValidVariant(rawData, userAddrLower, cycleId) {
+            const variants = generateProofVariants(rawData, userAddrLower, cycleId);
+            const feeWei = ethers.parseEther(CLAIM_FEE);
+
+            // 优先尝试周期1原版算法
+            const preferred = variants.find(v => v.key === "packed|hashSort|promote");
+            const orderedVariants = preferred
+                ? [preferred, ...variants.filter(v => v.key !== preferred.key)]
+                : variants;
+
+            let lastError = null;
+
+            for (const variant of orderedVariants) {
+                try {
+                    const data = contractInterface.encodeFunctionData("claimCompensation", [
+                        cycleId,
+                        variant.proof,
+                        variant.amountWei,
+                        0 // ✅ 严格保持原版第4参数为 0
+                    ]);
+
+                    await readProvider.call({
+                        to: CONTRACT_ADDRESS,
+                        data,
+                        value: feeWei,
+                        from: userAddrLower
+                    });
+
+                    return { variant, error: null };
+                } catch (err) {
+                    lastError = err;
+                    const msg =
+                        err?.reason ||
+                        err?.shortMessage ||
+                        err?.info?.error?.message ||
+                        err?.message ||
+                        "";
+
+                    // BNB不足直接返回
+                    if (msg.includes("insufficient funds")) {
+                        return { variant: null, error: err };
+                    }
+
+                    // 只对 proof 不匹配继续尝试下一套
+                    if (msg.includes("Invalid proof")) {
+                        continue;
+                    }
+
+                    // 其它错误（例如已领完等）直接返回
+                    return { variant: null, error: err };
+                }
+            }
+
+            return { variant: null, error: lastError || new Error("Invalid proof") };
+        }
+
+        claimBtn.addEventListener("click", async () => {
+            const rawData = CYCLE_RAW_DATA[currentCycle];
+            const userData = merkleTreeByCycle[currentCycle]?.[userAddress];
+            if (!userData || !rawData) return;
 
             try {
                 claimBtn.disabled = true;
-                claimBtn.innerText = "交易发送中，请确认...";
+                claimBtn.innerText = "正在校验 Proof...";
                 statusDiv.className = "status";
-                statusDiv.innerText = "请在钱包中确认交易并支付 Gas 费及 0.005 BNB 手续费。";
+                statusDiv.innerText = "正在匹配当前周期的链上 Merkle Root，请稍候...";
+
+                const { variant, error } = await findValidVariant(rawData, userAddress, currentCycle);
+
+                if (!variant) {
+                    claimBtn.disabled = false;
+                    claimBtn.innerText = "一键领取 周期 #" + currentCycle;
+                    const msg =
+                        error?.reason ||
+                        error?.shortMessage ||
+                        error?.info?.error?.message ||
+                        error?.message ||
+                        "未知错误";
+
+                    if (msg.includes("insufficient funds")) {
+                        statusDiv.innerText = "❌ BNB 余额不足：需要至少 0.005 BNB 手续费 + Gas 费。";
+                    } else {
+                        statusDiv.innerText = "❌ 交易失败: " + msg;
+                    }
+                    return;
+                }
+
+                claimBtn.innerText = "交易发送中，请确认...";
+                statusDiv.innerText = "Proof 已匹配，请在钱包中确认交易并支付 Gas 费及 0.005 BNB 手续费。";
 
                 const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-                const tx = await contract.claimCompensation(currentCycle, userData.proof, userData.amountWei, 0, { value: ethers.parseEther(CLAIM_FEE) });
 
-                statusDiv.innerText = "交易已提交，等待链上确认... \nHash: " + tx.hash;
+                // ✅ 严格使用原版参数：第4个参数固定为 0
+                const tx = await contract.claimCompensation(
+                    currentCycle,
+                    variant.proof,
+                    variant.amountWei,
+                    0,
+                    { value: ethers.parseEther(CLAIM_FEE) }
+                );
+
+                statusDiv.innerText = "交易已提交，等待链上确认...\nHash: " + tx.hash;
                 await tx.wait();
-                
-                statusDiv.className = "status success";
-                statusDiv.innerText = "🎉 领取成功！补偿已打入您的钱包。";
-                claimBtn.innerText = "已领取";
-                await checkClaimable(); 
-                await fetchHistory(); 
 
+                statusDiv.className = "status success";
+                statusDiv.innerText = `🎉 周期 #${currentCycle} 领取成功！补偿已打入您的钱包。`;
+                claimBtn.innerText = "已领取";
+                await checkClaimable();
+                await fetchHistory();
             } catch (error) {
                 console.error(error);
                 claimBtn.disabled = false;
-                claimBtn.innerText = "一键领取";
+                claimBtn.innerText = "一键领取 周期 #" + currentCycle;
                 statusDiv.className = "status";
-                
-                if (error.reason) {
-                    statusDiv.innerText = "❌ 失败: " + error.reason;
-                } else if (error.message.includes("user rejected")) {
+
+                const msg =
+                    error?.reason ||
+                    error?.shortMessage ||
+                    error?.info?.error?.message ||
+                    error?.message ||
+                    "未知错误";
+
+                if (msg.includes("user rejected")) {
                     statusDiv.innerText = "❌ 您取消了交易。";
+                } else if (msg.includes("insufficient funds")) {
+                    statusDiv.innerText = "❌ BNB 余额不足：需要至少 0.005 BNB 手续费 + Gas 费。";
                 } else {
-                    statusDiv.innerText = "❌ 交易失败，请确保钱包有足够的 BNB 且当前有可领额度。";
+                    statusDiv.innerText = "❌ 交易失败: " + msg;
                 }
             }
         });
